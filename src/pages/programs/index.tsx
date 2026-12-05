@@ -1,9 +1,9 @@
 import {
-  HubPage,
-  HubPageMeta,
-  HubPageHeading,
+  HubCatalog,
   HubFilters,
-  pageStyles as styles,
+  HubPage,
+  HubPageHeading,
+  HubPageMeta,
 } from "../../components/hub/page-ui";
 import { HubProgramCard } from "../../components/hub/home-cards";
 import { newPrograms, programCategories } from "../../data/data";
@@ -27,53 +27,40 @@ export default function ProgramsPage() {
         ]}
       />
       <HubPage>
-        <div className={styles.container}>
-          <HubPageHeading
-            label={t.programsPage.eyebrow}
-            title={t.programsPage.title}
-          >
-            {t.programsPage.description}
-          </HubPageHeading>
-          <HubFilters
-            categories={programCategories}
-            labels={t.programsPage.categories}
-            active={catalog.active}
-            onChange={catalog.change}
-            label={t.ui.filters}
-          />
-          <section
-            id="catalog-results"
-            className={styles.catalog}
-            aria-label={t.nav.programs}
-          >
-            <p className={styles.resultsCount} role="status">
-              {t.ui.results}: {catalog.count}
-            </p>
-            {catalog.items.length ? (
-              <div className={styles.grid}>
-                {catalog.items.map((program) => (
-                  <HubProgramCard
-                    key={program.id}
-                    program={program}
-                    headingAs="h2"
-                  />
-                ))}
-              </div>
-            ) : (
-              <p className={styles.empty}>{t.programsPage.empty}</p>
-            )}
-            {catalog.hasMore && (
-              <div className={styles.more}>
-                <button
-                  className={styles.secondaryButton}
-                  onClick={catalog.showMore}
-                >
-                  {t.programsPage.discoverMore}
-                </button>
-              </div>
-            )}
-          </section>
-        </div>
+        <HubPageHeading
+          label={t.programsPage.eyebrow}
+          title={t.programsPage.title}
+          people={[
+            "/athlete.png",
+            "/business-person.png",
+            "/hiking-person.png",
+          ]}
+        >
+          {t.programsPage.description}
+        </HubPageHeading>
+        <HubCatalog
+          label={t.nav.programs}
+          count={catalog.count}
+          resultsLabel={t.ui.results}
+          empty={t.programsPage.empty}
+          hasMore={catalog.hasMore}
+          moreLabel={t.programsPage.discoverMore}
+          onMore={catalog.showMore}
+          gridClassName="grid gap-3 md:grid-cols-2"
+          filters={
+            <HubFilters
+              categories={programCategories}
+              labels={t.programsPage.categories}
+              active={catalog.active}
+              onChange={catalog.change}
+              label={t.ui.filters}
+            />
+          }
+        >
+          {catalog.items.map((item) => (
+            <HubProgramCard key={item.id} program={item} headingAs="h2" />
+          ))}
+        </HubCatalog>
       </HubPage>
     </>
   );

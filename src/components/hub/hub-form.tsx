@@ -1,6 +1,8 @@
 import { ChangeEvent, ReactNode } from "react";
-import { HubButton } from "./hub-action";
-import styles from "./hub-form.module.css";
+import { HubButton } from "./hub-ui";
+
+const control =
+  "w-full rounded-[18px] bg-sand px-5 text-[16px] text-ink outline-none transition-shadow placeholder:text-ink-soft/80 focus:shadow-[inset_0_0_0_2px_var(--color-leaf)] read-only:text-ink-soft";
 
 export const HubField = ({
   name,
@@ -35,26 +37,52 @@ export const HubField = ({
     value,
     onChange,
     required,
-    className: styles.control,
     placeholder: inline ? `${cleanLabel}${required ? " *" : ""}` : undefined,
   };
   return (
     <div
-      className={`${styles.field} ${type === "textarea" ? styles.wide : ""} ${inline ? styles.inline : ""}`}
+      className={`flex flex-col gap-2 ${type === "textarea" ? "sm:col-span-2" : ""}`}
     >
-      <label htmlFor={id} className={inline ? styles.srOnly : undefined}>
+      <label
+        htmlFor={id}
+        className={inline ? "sr-only" : "text-sm font-medium text-ink-soft"}
+      >
         {cleanLabel}
         {required && <span aria-hidden="true"> *</span>}
       </label>
       {type === "textarea" ? (
-        <textarea {...common} rows={6} />
+        <textarea {...common} rows={6} className={`${control} resize-y py-4`} />
       ) : type === "select" ? (
-        <select {...common}>{children}</select>
+        <div className="relative">
+          <select
+            {...common}
+            className={`${control} h-14 appearance-none pr-12`}
+          >
+            {children}
+          </select>
+          <svg
+            className="pointer-events-none absolute right-5 top-1/2 -translate-y-1/2"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="m5 9 7 7 7-7"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </div>
       ) : (
         <input
           {...common}
           type={type}
           readOnly={readOnly}
+          className={`${control} h-14`}
           autoComplete={
             (
               {
@@ -70,13 +98,14 @@ export const HubField = ({
     </div>
   );
 };
+
 export const HubForm = ({
   children,
   title,
   description,
   submit,
-  embedded = false,
   id,
+  className = "",
 }: {
   children: ReactNode;
   title?: string;
@@ -84,21 +113,32 @@ export const HubForm = ({
   submit: string;
   embedded?: boolean;
   id?: string;
+  className?: string;
 }) => (
   <div
     id={id}
-    className={`${styles.panel} ${embedded ? styles.embedded : ""}`}
+    className={`rounded-panel bg-paper p-6 sm:p-10 lg:p-12 ${className}`}
     data-reveal
   >
-    {title && <h2>{title}</h2>}
-    {description && <p className={styles.description}>{description}</p>}
+    {title && (
+      <h2 className="display text-[clamp(26px,2.8vw,38px)]">{title}</h2>
+    )}
+    {description && (
+      <p className="mt-4 max-w-[56ch] text-[15.5px] leading-relaxed text-ink-soft">
+        {description}
+      </p>
+    )}
     <form
       action={`https://formspree.io/f/${process.env.NEXT_PUBLIC_FORMSPREE_ID}`}
       method="POST"
-      className={styles.form}
+      className="mt-8"
     >
-      <div className={styles.fields}>{children}</div>
-      <HubButton type="submit" className={styles.submit}>
+      <div className="grid gap-3 sm:grid-cols-2">{children}</div>
+      <HubButton
+        type="submit"
+        variant="brand"
+        className="mt-6 w-full sm:w-auto"
+      >
         {submit}
       </HubButton>
     </form>

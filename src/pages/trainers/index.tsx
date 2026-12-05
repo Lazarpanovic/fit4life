@@ -1,9 +1,9 @@
 import {
-  HubPage,
-  HubPageMeta,
-  HubPageHeading,
+  HubCatalog,
   HubFilters,
-  pageStyles as styles,
+  HubPage,
+  HubPageHeading,
+  HubPageMeta,
 } from "../../components/hub/page-ui";
 import { HubTrainerCard } from "../../components/hub/home-cards";
 import { newTrainers, programCategories } from "../../data/data";
@@ -27,53 +27,40 @@ export default function TrainersPage() {
         ]}
       />
       <HubPage>
-        <div className={styles.container}>
-          <HubPageHeading
-            label={t.trainersPage.eyebrow}
-            title={t.trainersPage.title}
-          >
-            {t.trainersPage.description}
-          </HubPageHeading>
-          <HubFilters
-            categories={programCategories}
-            labels={t.programsPage.categories}
-            active={catalog.active}
-            onChange={catalog.change}
-            label={t.ui.filters}
-          />
-          <section
-            id="catalog-results"
-            className={styles.catalog}
-            aria-label={t.nav.trainers}
-          >
-            <p className={styles.resultsCount} role="status">
-              {t.ui.results}: {catalog.count}
-            </p>
-            {catalog.items.length ? (
-              <div className={styles.grid}>
-                {catalog.items.map((trainer) => (
-                  <HubTrainerCard
-                    key={trainer.id}
-                    trainer={trainer}
-                    headingAs="h2"
-                  />
-                ))}
-              </div>
-            ) : (
-              <p className={styles.empty}>{t.trainersPage.empty}</p>
-            )}
-            {catalog.hasMore && (
-              <div className={styles.more}>
-                <button
-                  className={styles.secondaryButton}
-                  onClick={catalog.showMore}
-                >
-                  {t.trainersPage.discoverMore}
-                </button>
-              </div>
-            )}
-          </section>
-        </div>
+        <HubPageHeading
+          label={t.trainersPage.eyebrow}
+          title={t.trainersPage.title}
+          people={[
+            "/trainers/christopher.png",
+            "/trainers/john.png",
+            "/trainers/david.png",
+          ]}
+        >
+          {t.trainersPage.description}
+        </HubPageHeading>
+        <HubCatalog
+          label={t.nav.trainers}
+          count={catalog.count}
+          resultsLabel={t.ui.results}
+          empty={t.trainersPage.empty}
+          hasMore={catalog.hasMore}
+          moreLabel={t.trainersPage.discoverMore}
+          onMore={catalog.showMore}
+          gridClassName="grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 lg:grid-cols-4"
+          filters={
+            <HubFilters
+              categories={programCategories}
+              labels={t.programsPage.categories}
+              active={catalog.active}
+              onChange={catalog.change}
+              label={t.ui.filters}
+            />
+          }
+        >
+          {catalog.items.map((item) => (
+            <HubTrainerCard key={item.id} trainer={item} headingAs="h2" />
+          ))}
+        </HubCatalog>
       </HubPage>
     </>
   );

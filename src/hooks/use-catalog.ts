@@ -1,31 +1,26 @@
 import { useRouter } from "next/router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   categoryQuery,
   filterCatalog,
   resolveCategory,
 } from "../utils/catalog.utils";
 
+/** The URL owns the active category; "show more" resets whenever it changes. */
 export const useCatalog = <T extends { categories: { key: string }[] }>(
   items: T[],
   categories: { key: string }[],
 ) => {
   const router = useRouter();
-  const [active, setActive] = useState("all");
-  const [visible, setVisible] = useState(6);
-  const selected = resolveCategory(router.query.category, categories);
-  useEffect(() => {
-    if (router.isReady) {
-      setActive(selected);
-      setVisible(6);
-    }
-  }, [router.isReady, selected]);
+  const active = router.isReady
+    ? resolveCategory(router.query.category, categories)
+    : "all";
+  const [more, setMore] = useState({ key: active, visible: 6 });
+  const visible = more.key === active ? more.visible : 6;
   const change = (category: string) => {
     const next = categories.some((item) => item.key === category)
       ? category
       : "all";
-    setActive(next);
-    setVisible(6);
     const query = categoryQuery(router.query, next);
     void router.push({ pathname: router.pathname, query }, undefined, {
       shallow: true,
@@ -39,6 +34,6 @@ export const useCatalog = <T extends { categories: { key: string }[] }>(
     items: filtered.slice(0, visible),
     count: filtered.length,
     hasMore: filtered.length > visible,
-    showMore: () => setVisible((value) => value + 3),
+    showMore: () => setMore({ key: active, visible: visible + 3 }),
   };
 };

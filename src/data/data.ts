@@ -130,9 +130,7 @@ export type ResourceCategoryKey =
   | "nature";
 
 export type ResourceKey =
-  | "trainingTips"
-  | "supplementsGuide"
-  | "injuryPrevention";
+  "trainingTips" | "supplementsGuide" | "injuryPrevention";
 
 export const resources = [
   {
@@ -197,21 +195,21 @@ export const newTrainers = [
   {
     id: 1,
     key: "john" as TrainerKey,
-    imageSrc: "/trainer.png",
+    imageSrc: "/trainers/john.png",
     categories: [programCategories[1], programCategories[5]],
     accent: "Performance",
   },
   {
     id: 2,
     key: "rachel" as TrainerKey,
-    imageSrc: "/trainer-4.png",
+    imageSrc: "/trainers/rachel.png",
     categories: [programCategories[2], programCategories[3]],
     accent: "Fitness",
   },
   {
     id: 3,
     key: "christopher" as TrainerKey,
-    imageSrc: "/trainer-3.png",
+    imageSrc: "/trainers/christopher.png",
     categories: [
       programCategories[2],
       programCategories[4],
@@ -222,7 +220,7 @@ export const newTrainers = [
   {
     id: 4,
     key: "david" as TrainerKey,
-    imageSrc: "/trainer-2.png",
+    imageSrc: "/trainers/david.png",
     categories: [programCategories[3], programCategories[5]],
     accent: "Strength",
   },

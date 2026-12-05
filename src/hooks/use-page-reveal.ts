@@ -15,7 +15,8 @@ export const usePageReveal = (route: string, locale?: string) => {
       element.setAttribute("data-reveal-hold", "");
     };
     targets.forEach((target) => {
-      if (target.getBoundingClientRect().top <= window.innerHeight * 0.92) return;
+      if (target.getBoundingClientRect().top <= window.innerHeight * 0.92)
+        return;
       if (target.hasAttribute("data-stagger")) {
         Array.from(target.children).forEach((child) => {
           if (child instanceof HTMLElement) arm(child);

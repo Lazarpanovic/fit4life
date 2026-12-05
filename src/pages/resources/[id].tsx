@@ -1,12 +1,8 @@
 import { GetStaticPaths, GetStaticProps } from "next";
 import { resources, ResourceCategoryKey } from "../../data/data";
-import {
-  HubPage,
-  HubPageMeta,
-  pageStyles as styles,
-} from "../../components/hub/page-ui";
-import { HubDetailHero, detailStyles } from "../../components/hub/detail-hero";
-import { HubSectionHeading, HubLink } from "../../components/hub/hub-ui";
+import { HubPage, HubPageMeta } from "../../components/hub/page-ui";
+import { HubDetailHero, HubReading } from "../../components/hub/detail-hero";
+import { HubSectionHeading } from "../../components/hub/hub-ui";
 import { HubResourceCard } from "../../components/hub/home-cards";
 import { useTranslation } from "../../i18n/use-translation";
 import { articleSchema, breadcrumbSchema } from "../../utils/seo";
@@ -42,10 +38,9 @@ export default function ResourceDetailsPage({
           ]),
         ]}
       />
-      <HubPage bleed>
+      <HubPage>
         <HubDetailHero
           image={resource.image}
-          label={t.resourcesPage.details.article}
           title={copy.title}
           description={copy.description}
           tags={resource.categories.map(
@@ -55,31 +50,25 @@ export default function ResourceDetailsPage({
           backHref="/resources"
           backLabel={t.resourcesPage.details.backToResources}
         />
-        <div className={styles.container}>
-          <article className={detailStyles.reading}>
-            {t.resourcesPage.content[resource.key].map((section) => (
-              <section key={section.title}>
-                <h2>{section.title}</h2>
-                <p>{section.body}</p>
-              </section>
-            ))}
-          </article>
-          <section className={styles.section}>
+        <div className="wrap">
+          <HubReading sections={t.resourcesPage.content[resource.key]} />
+          <section className="border-t border-ink/10 py-[clamp(72px,9vw,130px)]">
             <HubSectionHeading
               label={t.nav.resources}
               title={t.resourcesPage.details.relatedTitle}
+              href="/resources"
+              linkText={t.resourcesPage.details.backToResources}
             />
-            <div className={styles.relatedGrid} data-stagger>
+            <div className="grid gap-3 md:grid-cols-2" data-reveal data-stagger>
               {resources
                 .filter((item) => item.id !== resource.id)
                 .map((item) => (
-                  <HubResourceCard key={item.id} resource={item} listing />
+                  <HubResourceCard
+                    key={item.id}
+                    resource={item}
+                    className="h-full"
+                  />
                 ))}
-            </div>
-            <div className={styles.more}>
-              <HubLink href="/resources" variant="outline">
-                {t.resourcesPage.details.backToResources}
-              </HubLink>
             </div>
           </section>
         </div>

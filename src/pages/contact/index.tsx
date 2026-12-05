@@ -1,8 +1,4 @@
-import {
-  HubPage,
-  HubPageMeta,
-  pageStyles as styles,
-} from "../../components/hub/page-ui";
+import { HubPage, HubPageMeta } from "../../components/hub/page-ui";
 import { ContactLayout } from "../../views/contact/contact-layout.view";
 import { useTranslation } from "../../i18n/use-translation";
 import { breadcrumbSchema, organizationSchema } from "../../utils/seo";
@@ -23,10 +19,8 @@ export default function ContactPage() {
           ]),
         ]}
       />
-      <HubPage>
-        <div className={styles.container}>
-          <ContactLayout />
-        </div>
+      <HubPage footerCta={false}>
+        <ContactLayout />
       </HubPage>
     </>
   );

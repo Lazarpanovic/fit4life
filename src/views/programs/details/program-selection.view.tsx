@@ -1,4 +1,4 @@
-import { ChangeEvent, useEffect, useState } from "react";
+import { ChangeEvent, useState } from "react";
 import { useRouter } from "next/router";
 import { PricingPlanKey, ProgramKey } from "../../../data/data";
 import { HubField, HubForm } from "../../../components/hub/hub-form";
@@ -19,9 +19,18 @@ export const ProgramSelectionView = ({
     lastName: "",
     email: "",
     phone: "",
-    program: program.shortTitle,
     pricingPlan: "",
   });
+  // A plan chosen on the cards arrives in the URL; adopt it once per change.
+  const queryPlan = Array.isArray(query.pricing_plan)
+    ? query.pricing_plan[0]
+    : query.pricing_plan;
+  const [adoptedPlan, setAdoptedPlan] = useState<string | undefined>();
+  if (queryPlan !== adoptedPlan) {
+    setAdoptedPlan(queryPlan);
+    if (queryPlan && pricingPlans.some((plan) => plan.key === queryPlan))
+      setFormData((value) => ({ ...value, pricingPlan: queryPlan }));
+  }
   const change = (
     event: ChangeEvent<
       HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
@@ -31,16 +40,6 @@ export const ProgramSelectionView = ({
       ...value,
       [event.target.name]: event.target.value,
     }));
-  useEffect(() => {
-    setFormData((value) => ({ ...value, program: program.shortTitle }));
-  }, [program.shortTitle]);
-  useEffect(() => {
-    const selected = Array.isArray(query.pricing_plan)
-      ? query.pricing_plan[0]
-      : query.pricing_plan;
-    if (selected && pricingPlans.some((plan) => plan.key === selected))
-      setFormData((value) => ({ ...value, pricingPlan: selected }));
-  }, [query.pricing_plan, pricingPlans]);
   return (
     <HubForm
       title={t.programDetailsPage.formTitle}
@@ -79,7 +78,7 @@ export const ProgramSelectionView = ({
       <HubField
         name="program"
         label={t.programDetailsPage.labels.program}
-        value={formData.program}
+        value={program.shortTitle}
         readOnly
       />
       <HubField

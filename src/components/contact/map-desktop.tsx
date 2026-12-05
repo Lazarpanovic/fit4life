@@ -1,7 +1,6 @@
 import { MapContainer, Marker, TileLayer } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
-import "leaflet-defaulticon-compatibility";
-import "leaflet-defaulticon-compatibility/dist/leaflet-defaulticon-compatibility.css";
+import { hubPin } from "./map-pin";
 
 export default function MapDesktop({
   dragging = true,
@@ -20,7 +19,10 @@ export default function MapDesktop({
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      <Marker position={[44.80381551062193, 20.481508993675682]} />
+      <Marker
+        position={[44.80381551062193, 20.481508993675682]}
+        icon={hubPin}
+      />
     </MapContainer>
   );
 }

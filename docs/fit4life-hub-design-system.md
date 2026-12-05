@@ -1,5 +1,7 @@
 # Fit4Life Hub — konačni sistem i modernizacija sajta
 
+> **Decembar 2026 — moderni redizajn (Tailwind).** Sajt je prepisan sa Chakra UI + CSS modula na Tailwind CSS v4, uz Next 16 i React 19. Aktuelni vizuelni sistem je u `DESIGN.md`; paleta, fontovi i pravila opisani niže su zastareli, a rute, podaci, forme i pristupačnost ostaju.
+
 ## Obuhvat
 
 Modernizovani su Home, Programs, Program Details, Trainers, Resources, Resource Details, Contact i 404/500 stanja. Sve stranice koriste jedan header/footer, Plus Jakarta Sans/Source Sans 3 tipografiju, mat sivkasto-maslinastu tamnozelenu i nežnu lanenu (linen) bež paletu sa šampanj akcentom, kompaktnije zajedničke kartice i kontrole. Backend, poslovni podaci, nazivi, ID-jevi i URL-ovi programa/resursa, cene i paketi nisu menjani.

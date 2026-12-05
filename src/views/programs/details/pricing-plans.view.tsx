@@ -2,8 +2,6 @@ import { newPrograms, pricingPlans as allPlans } from "../../../data/data";
 import { useTranslation } from "../../../i18n/use-translation";
 import { HubSectionHeading } from "../../../components/hub/hub-ui";
 import { PricingPlanCard } from "../../../components/programs/pricing-plan-card";
-import { pageStyles } from "../../../components/hub/page-ui";
-import { detailStyles } from "../../../components/hub/detail-hero";
 export const PricingPlanView = ({
   program,
   pricingPlans,
@@ -13,15 +11,19 @@ export const PricingPlanView = ({
 }) => {
   const { t } = useTranslation();
   return (
-    <section className={pageStyles.section}>
-      <div className={pageStyles.container}>
+    <section className="py-[clamp(80px,10vw,150px)]">
+      <div className="wrap">
         <HubSectionHeading
           label={t.programDetailsPage.pricingEyebrow}
           title={t.programDetailsPage.pricingTitle}
         >
           {t.programDetailsPage.pricingDescription}
         </HubSectionHeading>
-        <div className={detailStyles.plans} data-stagger>
+        <div
+          className="grid gap-3 lg:grid-cols-3 lg:items-center"
+          data-reveal
+          data-stagger
+        >
           {pricingPlans.map((plan) => (
             <PricingPlanCard
               key={plan.id}

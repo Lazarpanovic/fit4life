@@ -1,6 +1,6 @@
 import { GetStaticPaths, GetStaticProps } from "next";
 import { newPrograms, pricingPlans } from "../../data/data";
-import { HubPage, HubPageMeta, pageStyles } from "../../components/hub/page-ui";
+import { HubPage, HubPageMeta } from "../../components/hub/page-ui";
 import { ProgramImageView } from "../../views/programs/details/program-image.view";
 import { PricingPlanView } from "../../views/programs/details/pricing-plans.view";
 import { ProgramSelectionView } from "../../views/programs/details/program-selection.view";
@@ -42,11 +42,11 @@ export default function ProgramDetailsPage({
           ]),
         ]}
       />
-      <HubPage bleed>
+      <HubPage>
         <ProgramImageView program={program} />
         <PricingPlanView program={program} pricingPlans={pricingPlans} />
-        <section id="form" className={pageStyles.section}>
-          <div className={pageStyles.container}>
+        <section id="form" className="pb-[clamp(80px,10vw,150px)]">
+          <div className="wrap">
             <ProgramSelectionView
               programKey={program.key}
               pricingPlans={pricingPlans}

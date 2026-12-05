@@ -1,24 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  Modal,
-  ModalContent,
-  ModalOverlay,
-  usePrefersReducedMotion,
-} from "@chakra-ui/react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useTranslation } from "../../i18n/use-translation";
-import {
-  nextHeaderCompact,
-  releaseHeaderExpansion,
-} from "../../utils/header-state";
-import {
-  BrandWordmark,
-  BrandWordmarkContent,
-  brandWordmarkClass,
-  HubLink,
-} from "../hub/hub-ui";
-import styles from "./hub-header.module.css";
+import { nextHeaderCompact } from "../../utils/header-state";
+import { BrandWordmark, HubLink } from "../hub/hub-ui";
 
 export const hubNavItems = [
   { href: "/", key: "home" },
@@ -28,181 +13,63 @@ export const hubNavItems = [
   { href: "/contact", key: "contact" },
 ] as const;
 
-const navIconPaths = {
-  home: (
-    <>
-      <path d="M4 11l8-7 8 7" />
-      <path d="M6 10.5V20h4.5v-6h3V20H18V10.5" />
-    </>
-  ),
-  programs: (
-    <>
-      <rect x="4.5" y="4.5" width="6.5" height="6.5" rx="1.4" />
-      <rect x="13" y="4.5" width="6.5" height="6.5" rx="1.4" />
-      <rect x="4.5" y="13" width="6.5" height="6.5" rx="1.4" />
-      <rect x="13" y="13" width="6.5" height="6.5" rx="1.4" />
-    </>
-  ),
-  trainers: (
-    <>
-      <circle cx="9" cy="8" r="2.6" />
-      <path d="M4.2 19c.4-3.2 2.4-4.8 4.8-4.8s4.4 1.6 4.8 4.8" />
-      <circle cx="16.6" cy="9" r="2.2" />
-      <path d="M14.4 19c.3-2.4 1.6-3.7 3.4-3.7 1.9 0 3.1 1.3 3.4 3.7" />
-    </>
-  ),
-  resources: (
-    <>
-      <path d="M6 5.5A2.5 2.5 0 0 1 8.5 3H19v16.5H8.5A2.5 2.5 0 0 0 6 22V5.5z" />
-      <path d="M6 19.2A2.5 2.5 0 0 1 8.5 16.8H19" />
-    </>
-  ),
-  contact: (
-    <>
-      <rect x="3.5" y="6" width="17" height="12.5" rx="2.2" />
-      <path d="M4 8.2l8 5.4 8-5.4" />
-    </>
-  ),
-} as const;
+const isActive = (pathname: string, href: string) =>
+  href === "/" ? pathname === "/" : pathname.startsWith(href);
 
-const NavIcon = ({ name }: { name: (typeof hubNavItems)[number]["key"] }) => (
-  <span className={styles.navIcon} aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none">
-      {navIconPaths[name]}
-    </svg>
-  </span>
-);
-
-const BurgerLines = () => (
-  <span aria-hidden="true">
-    <i />
-    <i />
-  </span>
-);
-
+/**
+ * A floating pill. It steps aside while the visitor reads down the page and
+ * comes back the moment they scroll up. Transform only.
+ */
 export const HubHeader = () => {
   const { t, locale } = useTranslation();
   const router = useRouter();
-  const reducedMotion = usePrefersReducedMotion();
-  const [open, setOpen] = useState(false);
-  const [menuVisible, setMenuVisible] = useState(false);
-  const [mobile, setMobile] = useState(false);
-  const [keyboardFocus, setKeyboardFocus] = useState(false);
-  const [manualExpanded, setManualExpanded] = useState(false);
   const [compact, setCompact] = useState(false);
-  const compactRef = useRef(false);
-  const expandedAt = useRef<number | null>(null);
-  const openedByKeyboard = useRef(false);
+  const [hidden, setHidden] = useState(false);
+  const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLDialogElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
-  const modalToggle = useRef<HTMLButtonElement>(null);
-  const header = useRef<HTMLElement>(null);
-  const focusFrame = useRef(0);
-  const closeMenu = useCallback(() => setOpen(false), []);
-  const expand = () => {
-    expandedAt.current = window.scrollY;
-    setManualExpanded(true);
-  };
-  const finishClose = () => {
-    setMenuVisible(false);
-    // Keep the returning trigger present. A later substantial scroll may contract it.
-    expand();
-    if (openedByKeyboard.current) setKeyboardFocus(true);
-  };
+
+  const closeMenu = useCallback(() => {
+    const dialog = menu.current;
+    if (dialog?.open) dialog.close();
+  }, []);
+
   useEffect(() => {
     closeMenu();
   }, [router.asPath, locale, closeMenu]);
+
   useEffect(() => {
-    if (!menuVisible) return;
-    const nodes = document.querySelectorAll("main, footer");
-    nodes.forEach((node) => {
-      node.setAttribute("inert", "");
-      node.setAttribute("aria-hidden", "true");
-    });
-    return () => {
-      nodes.forEach((node) => {
-        node.removeAttribute("inert");
-        node.removeAttribute("aria-hidden");
-      });
-    };
-  }, [menuVisible]);
-  useEffect(() => {
-    const query = window.matchMedia("(max-width: 1099px)");
-    const update = () => {
-      setMobile(query.matches);
-      if (!query.matches) closeMenu();
-    };
-    update();
-    query.addEventListener("change", update);
-    return () => {
-      query.removeEventListener("change", update);
-      cancelAnimationFrame(focusFrame.current);
-    };
-  }, [closeMenu]);
-  useEffect(() => {
-    if (menuVisible) return;
     let frame = 0;
+    let lastY = window.scrollY;
+    let compactNow = false;
     const update = () => {
       frame = 0;
       const y = window.scrollY;
-      const active = document.activeElement;
-      const focused =
-        !!header.current?.contains(active) &&
-        (keyboardFocus ||
-          (active instanceof HTMLElement && active.matches(":focus-visible")));
-      if (
-        expandedAt.current !== null &&
-        releaseHeaderExpansion(y, expandedAt.current, focused)
-      ) {
-        expandedAt.current = null;
-        setManualExpanded(false);
-      }
-      const next = nextHeaderCompact(y, compactRef.current);
-      if (next !== compactRef.current) {
-        compactRef.current = next;
+      const next = nextHeaderCompact(y, compactNow);
+      if (next !== compactNow) {
+        compactNow = next;
         setCompact(next);
       }
+      const delta = y - lastY;
+      if (Math.abs(delta) > 6) {
+        setHidden(delta > 0 && y > 480);
+        lastY = y;
+      }
     };
-    const scroll = () => {
+    const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
-    scroll();
-    window.addEventListener("scroll", scroll, { passive: true });
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      window.removeEventListener("scroll", scroll);
+      window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(frame);
     };
-  }, [menuVisible, router.pathname, keyboardFocus]);
+  }, []);
 
-  const mobileCompact =
-    mobile && compact && !menuVisible && !manualExpanded && !keyboardFocus;
-  const nav = (inMenu = false) =>
-    hubNavItems.map((item, index) => {
-      const active =
-        item.href === "/"
-          ? router.pathname === "/"
-          : router.pathname.startsWith(item.href);
-      const secondary = item.key === "home" || item.key === "contact";
-      return (
-        <Link
-          key={item.href}
-          href={item.href}
-          aria-current={active ? "page" : undefined}
-          onClick={closeMenu}
-          style={inMenu ? { animationDelay: `${index * 45}ms` } : undefined}
-          className={
-            inMenu
-              ? styles.mobileLink
-              : `${styles.navLink} ${secondary ? styles.secondary : ""}`
-          }
-        >
-          {inMenu ? <NavIcon name={item.key} /> : null}
-          {t.nav[item.key]}
-        </Link>
-      );
-    });
-  const languages = (inMenu = false) => (
+  const languages = (large = false) => (
     <div
-      className={inMenu ? styles.mobileLanguages : styles.languages}
+      className={`flex items-center rounded-full ${large ? "bg-white/8 p-1" : "bg-white/8 p-0.5"}`}
       aria-label={t.ui.language}
     >
       {(["sr", "en"] as const).map((lang) => (
@@ -217,176 +84,142 @@ export const HubHeader = () => {
             document.cookie = `NEXT_LOCALE=${lang}; path=/; max-age=31536000`;
             closeMenu();
           }}
+          className={`grid place-items-center rounded-full font-semibold transition-colors ${large ? "h-11 px-5 text-sm" : "h-8 px-3 text-xs"} ${locale === lang ? "bg-paper text-ink" : "text-paper/60 hover:text-paper"}`}
         >
           {lang.toUpperCase()}
         </Link>
       ))}
     </div>
   );
-  const toggleLabel = open ? t.ui.closeMenu : t.ui.openMenu;
+
   return (
     <>
-      <header
-        data-tone="dark"
-        ref={header}
-        className={`hub-ui ${styles.header}`}
-        data-compact={mobile ? mobileCompact : compact && !menuVisible}
-        data-open={menuVisible}
-        onPointerDownCapture={() => setKeyboardFocus(false)}
-        onKeyDownCapture={() => {
-          if (!mobileCompact) setKeyboardFocus(true);
-        }}
-        onFocusCapture={(event) => {
-          if (
-            !mobileCompact &&
-            event.target instanceof HTMLElement &&
-            event.target.matches(":focus-visible")
-          )
-            setKeyboardFocus(true);
-        }}
-        onBlurCapture={(event) => {
-          if (
-            !(event.relatedTarget instanceof Node) ||
-            !event.currentTarget.contains(event.relatedTarget)
-          )
-            setKeyboardFocus(false);
-        }}
+      <a
+        href="#page-content"
+        className="fixed left-4 top-4 z-[60] -translate-y-24 rounded-full bg-lime px-5 py-3 text-sm font-semibold text-ink focus:translate-y-0"
       >
-        <a href="#page-content" className={styles.skip}>
-          {t.ui.skipContent}
-        </a>
-        <div className={styles.inner}>
-          {mobileCompact ? (
-            <button
-              type="button"
-              className={`${brandWordmarkClass} ${styles.brand} ${styles.expandBrand}`}
-              aria-label={t.ui.expandNavigation}
-              aria-expanded="false"
-              onClick={(event) => {
-                const keyboard = event.detail === 0;
-                expand();
-                setKeyboardFocus(keyboard);
-                if (!keyboard) return;
-                focusFrame.current = requestAnimationFrame(() =>
-                  toggle.current?.focus({ preventScroll: true }),
+        {t.ui.skipContent}
+      </a>
+      <header
+        className={`fixed inset-x-0 top-3 z-50 transition-transform duration-500 ease-[var(--ease-out-expo)] sm:top-4 ${hidden && !open ? "-translate-y-[130%]" : ""}`}
+        data-compact={compact}
+      >
+        <div className="wrap">
+          <div
+            className={`flex h-14 items-center justify-between gap-4 rounded-full border border-white/10 bg-ink/55 pl-4 pr-1.5 text-paper backdrop-blur-xl backdrop-saturate-150 transition-[background-color,box-shadow] duration-500 sm:pl-5 ${compact ? "bg-ink/70 shadow-[0_18px_40px_-18px_rgb(12_26_18/0.45)]" : "shadow-none"}`}
+          >
+            <BrandWordmark />
+            <nav
+              className="hidden items-center gap-1 min-[1100px]:flex"
+              aria-label={t.ui.mainNavigation}
+            >
+              {hubNavItems.map((item) => {
+                const active = isActive(router.pathname, item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors ${active ? "bg-white/10 text-paper" : "text-paper/65 hover:text-paper"}`}
+                  >
+                    {t.nav[item.key]}
+                  </Link>
                 );
-              }}
-            >
-              <BrandWordmarkContent />
-            </button>
-          ) : (
-            <BrandWordmark className={styles.brand} />
-          )}
-          <nav className={styles.nav} aria-label={t.ui.mainNavigation}>
-            {nav()}
-          </nav>
-          <div className={styles.actions}>
-            {languages()}
-            <HubLink href="/contact" variant="accent" className={styles.cta}>
-              {t.nav.cta}
-            </HubLink>
-            <button
-              ref={toggle}
-              className={styles.toggle}
-              type="button"
-              hidden={mobileCompact}
-              onClick={(event) => {
-                if (open) {
-                  closeMenu();
-                  return;
-                }
-                openedByKeyboard.current = event.detail === 0;
-                expand();
-                setMenuVisible(true);
-                setOpen(true);
-              }}
-              aria-expanded={open}
-              aria-controls="hub-mobile-menu"
-              aria-label={toggleLabel}
-            >
-              <BurgerLines />
-            </button>
+              })}
+            </nav>
+            <div className="flex items-center gap-2">
+              <div className="hidden sm:block">{languages()}</div>
+              <div className="hidden sm:block">
+                <HubLink href="/contact" variant="brand" compact>
+                  {t.nav.cta}
+                </HubLink>
+              </div>
+              <button
+                ref={toggle}
+                type="button"
+                className="grid size-11 place-items-center rounded-full bg-white/10 transition-colors hover:bg-white/15 min-[1100px]:hidden"
+                aria-expanded={open}
+                aria-controls="hub-mobile-menu"
+                aria-label={t.ui.openMenu}
+                onClick={() => menu.current?.showModal()}
+              >
+                <span aria-hidden="true" className="flex w-5 flex-col gap-1.5">
+                  <i className="block h-0.5 rounded bg-paper" />
+                  <i className="block h-0.5 w-3/5 self-end rounded bg-paper" />
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       </header>
-      <Modal
-        isOpen={open}
-        onClose={closeMenu}
-        onCloseComplete={finishClose}
-        initialFocusRef={modalToggle}
-        finalFocusRef={toggle}
-        returnFocusOnClose
-        trapFocus
-        useInert
-        closeOnEsc
-        closeOnOverlayClick={false}
-        preserveScrollBarGap
-        allowPinchZoom
-        scrollBehavior="inside"
-        size="full"
-        motionPreset="none"
+
+      <dialog
+        ref={menu}
+        id="hub-mobile-menu"
+        aria-label={t.ui.mobileNavigation}
+        onToggle={(event) => setOpen(event.currentTarget.open)}
+        onClose={() => toggle.current?.focus({ preventScroll: true })}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) closeMenu();
+        }}
+        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-ink p-0 text-paper opacity-100 transition-[opacity,display,overlay] transition-discrete duration-300 starting:open:opacity-0 [&:not([open])]:opacity-0"
       >
-        <ModalOverlay
-          bg="var(--hub-forest-deep)"
-          motionProps={{
-            initial: { opacity: 0 },
-            animate: { opacity: 1 },
-            exit: { opacity: 0 },
-            transition: { duration: reducedMotion ? 0 : 0.22 },
-          }}
-        />
-        <ModalContent
-          id="hub-mobile-menu"
-          aria-label={t.ui.mobileNavigation}
-          aria-describedby={undefined}
-          data-tone="dark"
-          data-open={open}
-          className={`hub-ui ${styles.fullscreen}`}
-          containerProps={{ className: styles.menuContainer }}
-          margin="0"
-          borderRadius="0"
-          maxWidth="none"
-          bg="var(--hub-forest-deep)"
-          color="var(--hub-text)"
-          motionProps={{
-            initial: { opacity: 0, y: reducedMotion ? 0 : -12 },
-            animate: { opacity: 1, y: 0 },
-            exit: { opacity: 0, y: reducedMotion ? 0 : -8 },
-            transition: { duration: reducedMotion ? 0 : 0.22 },
-          }}
-        >
-          <div className={styles.menuTop}>
-            <BrandWordmark className={styles.menuBrand} onClick={closeMenu} />
+        <div className="wrap flex h-full flex-col pb-8 pt-3 sm:pt-4">
+          <div className="flex h-14 items-center justify-between pl-4 pr-1.5 sm:pl-5">
+            <BrandWordmark onClick={closeMenu} />
             <button
-              ref={modalToggle}
-              className={styles.toggle}
               type="button"
-              onClick={closeMenu}
-              aria-expanded="true"
-              data-morph=""
-              aria-controls="hub-mobile-menu"
+              className="grid size-11 place-items-center rounded-full bg-white/10"
               aria-label={t.ui.closeMenu}
+              onClick={closeMenu}
+              autoFocus
             >
-              <BurgerLines />
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  d="M5 5l14 14M19 5L5 19"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+              </svg>
             </button>
           </div>
-          <nav className={styles.mobileNav} aria-label={t.ui.mainNavigation}>
-            {nav(true)}
+          <nav
+            className="mt-[6vh] flex flex-col"
+            aria-label={t.ui.mainNavigation}
+          >
+            {hubNavItems.map((item, index) => {
+              const active = isActive(router.pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  onClick={closeMenu}
+                  style={{ animationDelay: `${80 + index * 50}ms` }}
+                  className={`group flex items-center justify-between border-b border-white/10 py-3.5 text-[clamp(26px,6.4vw,40px)] font-medium tracking-[-0.035em] ${open ? "animate-fade" : ""} ${active ? "text-lime" : ""}`}
+                >
+                  {t.nav[item.key]}
+                  <span className="text-[13px] font-medium tracking-normal text-paper/35">
+                    0{index + 1}
+                  </span>
+                </Link>
+              );
+            })}
           </nav>
-          <div className={styles.menuBottom}>
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-8">
             {languages(true)}
-            <HubLink
-              href="/contact"
-              variant="accent"
-              compact
-              onClick={closeMenu}
-              className={styles.menuCta}
-            >
+            <HubLink href="/contact" variant="brand" onClick={closeMenu}>
               {t.nav.cta}
             </HubLink>
           </div>
-        </ModalContent>
-      </Modal>
+        </div>
+      </dialog>
     </>
   );
 };

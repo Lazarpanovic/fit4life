@@ -1,9 +1,9 @@
 import {
-  HubPage,
-  HubPageMeta,
-  HubPageHeading,
+  HubCatalog,
   HubFilters,
-  pageStyles as styles,
+  HubPage,
+  HubPageHeading,
+  HubPageMeta,
 } from "../../components/hub/page-ui";
 import { HubResourceCard } from "../../components/hub/home-cards";
 import { resources, categories } from "../../data/data";
@@ -27,54 +27,41 @@ export default function ResourcesPage() {
         ]}
       />
       <HubPage>
-        <div className={styles.container}>
-          <HubPageHeading
-            label={t.resourcesPage.eyebrow}
-            title={t.resourcesPage.title}
-          >
-            {t.resourcesPage.description}
-          </HubPageHeading>
-          <HubFilters
-            categories={categories}
-            labels={t.resourcesPage.categories}
-            active={catalog.active}
-            onChange={catalog.change}
-            label={t.ui.filters}
-          />
-          <section
-            id="catalog-results"
-            className={styles.catalog}
-            aria-label={t.nav.resources}
-          >
-            <p className={styles.resultsCount} role="status">
-              {t.ui.results}: {catalog.count}
-            </p>
-            {catalog.items.length ? (
-              <div className={styles.articleGrid}>
-                {catalog.items.map((resource) => (
-                  <HubResourceCard
-                    key={resource.id}
-                    resource={resource}
-                    listing
-                    headingAs="h2"
-                  />
-                ))}
-              </div>
-            ) : (
-              <p className={styles.empty}>{t.resourcesPage.empty}</p>
-            )}
-            {catalog.hasMore && (
-              <div className={styles.more}>
-                <button
-                  className={styles.secondaryButton}
-                  onClick={catalog.showMore}
-                >
-                  {t.resourcesPage.discoverMore}
-                </button>
-              </div>
-            )}
-          </section>
-        </div>
+        <HubPageHeading
+          label={t.resourcesPage.eyebrow}
+          title={t.resourcesPage.title}
+          people={[]}
+        >
+          {t.resourcesPage.description}
+        </HubPageHeading>
+        <HubCatalog
+          label={t.nav.resources}
+          count={catalog.count}
+          resultsLabel={t.ui.results}
+          empty={t.resourcesPage.empty}
+          hasMore={catalog.hasMore}
+          moreLabel={t.resourcesPage.discoverMore}
+          onMore={catalog.showMore}
+          gridClassName="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+          filters={
+            <HubFilters
+              categories={categories}
+              labels={t.resourcesPage.categories}
+              active={catalog.active}
+              onChange={catalog.change}
+              label={t.ui.filters}
+            />
+          }
+        >
+          {catalog.items.map((item) => (
+            <HubResourceCard
+              key={item.id}
+              resource={item}
+              headingAs="h2"
+              className="h-full"
+            />
+          ))}
+        </HubCatalog>
       </HubPage>
     </>
   );
